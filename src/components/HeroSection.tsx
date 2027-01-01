@@ -1,7 +1,8 @@
+import Link from "next/link";
 import PhoneLiveDemo from "./PhoneLiveDemo";
 
 const stats = [
-  { value: "< 5 MB", label: "R8-Minified APK" },
+  { value: "< 5 MB", label: "Ultra-Light Build" },
   { value: "100%", label: "Offline Core" },
   { value: "0 Ads", label: "Zero Tracking" },
   { value: "v5.0", label: "Stable Release" },
@@ -20,7 +21,7 @@ export default function HeroSection() {
   return (
     <section className="relative pt-4 sm:pt-6 pb-4">
       <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-        {/* Left Column: Headline, Actions, Stats & Study App Strip */}
+        {/* Left Column: Headline, Navigation Actions, Stats & Study App Strip */}
         <div className="lg:col-span-7 space-y-7">
           {/* Top Release Pill */}
           <div className="inline-flex flex-wrap items-center gap-2.5 text-xs font-extrabold uppercase tracking-wider text-[#2563eb] bg-white border border-blue-100/90 px-4 py-2 rounded-full shadow-[0_4px_14px_-6px_rgba(37,99,235,0.22)]">
@@ -47,11 +48,10 @@ export default function HeroSection() {
             </p>
           </div>
 
-          {/* Primary & Secondary 3D Action Buttons */}
+          {/* Primary & Secondary 3D Page Action Buttons (No Download on Home) */}
           <div className="flex flex-wrap items-center gap-4 pt-1">
-            {/* TODO: Replace href with your direct GitHub Release APK URL if you want instant download */}
-            <a
-              href="#download"
+            <Link
+              href="/features"
               className="btn-blue-3d px-7 py-4 text-base font-extrabold inline-flex items-center gap-2.5"
             >
               <svg
@@ -59,23 +59,31 @@ export default function HeroSection() {
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
-                strokeWidth={2.4}
+                strokeWidth={2.3}
               >
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                  d="M13 10V3L4 14h7v7l9-11h-7z"
                 />
               </svg>
-              <span>Download APK (v5.0)</span>
-            </a>
+              <span>Explore Features</span>
+            </Link>
+
+            <Link
+              href="/guide"
+              className="card-3d px-6 py-4 text-sm font-extrabold text-[#0f172a] inline-flex items-center gap-2"
+            >
+              <span>3-Step Setup Guide</span>
+              <span className="text-[#2563eb]">→</span>
+            </Link>
 
             <a
               href="#live-demo"
-              className="card-3d px-6 py-4 text-sm font-extrabold text-[#0f172a] inline-flex items-center gap-2"
+              className="lg:hidden inline-flex items-center gap-2 text-xs font-extrabold text-[#2563eb] bg-blue-50 border border-blue-100 px-4 py-2.5 rounded-xl"
             >
-              <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse" />
-              <span>Interactive Demo</span>
+              <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
+              <span>Jump to 3D Demo ↓</span>
             </a>
           </div>
 
@@ -98,7 +106,7 @@ export default function HeroSection() {
 
           {/* Supported Study Apps Strip */}
           <div className="bg-white/80 border border-slate-200/80 rounded-2xl p-4 space-y-2.5 shadow-sm">
-            <div className="flex items-center justify-between text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="font-extrabold uppercase tracking-wider text-slate-500">
                 Auto-Detected Study Apps
               </span>
