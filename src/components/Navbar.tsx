@@ -9,7 +9,7 @@ type MenuKey = "downloads" | "features" | "guide" | null;
 const downloadLinks = [
   {
     title: "ClassFocus Lock v5.0 (APK)",
-    desc: "Latest stable release • Under 5 MB • Android 8.0+",
+    desc: "Latest stable release • Android 8.0+",
     href: "/download",
     tag: "Recommended",
   },
@@ -75,11 +75,25 @@ export default function Navbar() {
   const pathname = usePathname();
   const [openMenu, setOpenMenu] = useState<MenuKey>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [mobileAccordion, setMobileAccordion] = useState<MenuKey>("downloads");
+  const [mobileAccordion, setMobileAccordion] = useState<MenuKey>("features");
   const [scrolled, setScrolled] = useState(false);
+  const [isInApp, setIsInApp] = useState(false);
   const navRef = useRef<HTMLDivElement>(null);
 
-  // Close menus automatically when route changes
+  // Detect Android WebView to hide Download UI & top strip inside the app
+  useEffect(() => {
+    const ua = navigator.userAgent || "";
+    const params = new URLSearchParams(window.location.search);
+    const hasCookie = document.cookie.includes("cf_webview=1");
+    if (
+      /;\s*wv\)|ClassFocusApp/i.test(ua) ||
+      params.get("inapp") === "1" ||
+      hasCookie
+    ) {
+      setIsInApp(true);
+    }
+  }, []);
+
   useEffect(() => {
     setOpenMenu(null);
     setMobileOpen(false);
@@ -122,61 +136,60 @@ export default function Navbar() {
   const isActive = (route: string) => pathname === route;
 
   return (
-    <div ref={navRef} className="sticky top-0 z-50 w-full">
-      {/* Top Python.org-Style Utility Bar */}
-      <div className="bg-[#0f172a] text-slate-200 border-b border-slate-800/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 h-9 flex items-center justify-between text-[11px] sm:text-xs font-medium">
-          <div className="flex items-center gap-2.5 truncate">
-            <span className="inline-flex items-center gap-1.5 text-emerald-400 font-bold shrink-0">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              v5.0 Stable
-            </span>
-            <span className="text-slate-500 hidden sm:inline">|</span>
-            <span className="text-slate-300 truncate hidden sm:inline">
-              Offline-First Study Lock for Android • Under 5 MB • Incoming Calls Always Allowed
-            </span>
-            <span className="text-slate-300 truncate sm:hidden">
-              Offline-First • Under 5 MB
-            </span>
-          </div>
+    <div ref={navRef} className="sticky top-0 z-50 w-full max-w-full">
+      {/* Top Utility Bar (Hidden inside Android WebView for clean native feel) */}
+      {!isInApp && (
+        <div className="bg-[#0f172a] text-slate-200 border-b border-slate-800/80 overflow-hidden">
+          <div className="max-w-7xl mx-auto px-3 sm:px-8 h-9 flex items-center justify-between gap-2 text-[11px] sm:text-xs font-medium">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="inline-flex items-center gap-1.5 text-emerald-400 font-bold shrink-0">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                v5.0
+              </span>
+              <span className="text-slate-500 hidden sm:inline">|</span>
+              <span className="text-slate-300 truncate">
+                Offline-First Study Lock for Android
+              </span>
+            </div>
 
-          <div className="flex items-center gap-4 shrink-0">
-            <Link
-              href="/#live-demo"
-              onClick={closeAll}
-              className="text-blue-300 hover:text-white transition-colors font-semibold"
-            >
-              Watch Live Demo
-            </Link>
-            <Link
-              href="/privacy"
-              onClick={closeAll}
-              className="hidden sm:inline text-slate-300 hover:text-white transition-colors"
-            >
-              Privacy
-            </Link>
+            <div className="flex items-center gap-3 shrink-0">
+              <Link
+                href="/#live-demo"
+                onClick={closeAll}
+                className="text-blue-300 hover:text-white transition-colors font-semibold whitespace-nowrap"
+              >
+                Live Demo
+              </Link>
+              <Link
+                href="/privacy"
+                onClick={closeAll}
+                className="hidden sm:inline text-slate-300 hover:text-white transition-colors"
+              >
+                Privacy
+              </Link>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Main 3D Glass Navigation Bar */}
       <header
         className={`w-full transition-all duration-200 ${
           scrolled
-            ? "bg-white/90 backdrop-blur-xl border-b border-slate-200/90 shadow-[0_12px_32px_-14px_rgba(15,23,42,0.16)]"
-            : "bg-white/80 backdrop-blur-lg border-b border-slate-200/70 shadow-[0_4px_20px_-10px_rgba(15,23,42,0.08)]"
+            ? "bg-white/95 backdrop-blur-xl border-b border-slate-200/90 shadow-[0_12px_32px_-14px_rgba(15,23,42,0.16)]"
+            : "bg-white/85 backdrop-blur-lg border-b border-slate-200/70 shadow-[0_4px_20px_-10px_rgba(15,23,42,0.08)]"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 h-[72px] flex items-center justify-between gap-4">
-          {/* Brand Identity */}
+        <div className="max-w-7xl mx-auto px-3 sm:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-2 sm:gap-4 min-w-0">
+          {/* Brand Identity (Mobile-safe min-w-0 so it never pushes viewport wider) */}
           <Link
             href="/"
-            className="flex items-center gap-3 group shrink-0"
+            className="flex items-center gap-2.5 sm:gap-3 group min-w-0 flex-1 lg:flex-initial"
             onClick={closeAll}
           >
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#3b82f6] via-[#2563eb] to-[#1d4ed8] flex items-center justify-center shadow-[0_4px_0_0_#1e40af,0_10px_20px_-6px_rgba(37,99,235,0.45)] group-hover:-translate-y-0.5 transition-transform">
+            <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-gradient-to-br from-[#3b82f6] via-[#2563eb] to-[#1d4ed8] flex items-center justify-center shadow-[0_3px_0_0_#1e40af,0_8px_16px_-6px_rgba(37,99,235,0.45)] group-hover:-translate-y-0.5 transition-transform shrink-0">
               <svg
-                className="w-6 h-6 text-white"
+                className="w-5 h-5 sm:w-6 sm:h-6 text-white"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -189,136 +202,118 @@ export default function Navbar() {
                 />
               </svg>
             </div>
-            <div className="leading-tight">
-              <div className="flex items-center gap-2">
-                <span className="text-lg sm:text-xl font-extrabold tracking-tight text-[#0f172a]">
+            <div className="leading-tight min-w-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-base sm:text-xl font-extrabold tracking-tight text-[#0f172a] truncate">
                   ClassFocus Lock
                 </span>
-                <span className="hidden xl:inline-block text-[10px] font-extrabold uppercase tracking-wider text-[#2563eb] bg-blue-50 border border-blue-200/80 px-2 py-0.5 rounded-full">
+                <span className="hidden xl:inline-block text-[10px] font-extrabold uppercase tracking-wider text-[#2563eb] bg-blue-50 border border-blue-200/80 px-2 py-0.5 rounded-full shrink-0">
                   v5.0
                 </span>
               </div>
-              <span className="block text-[11px] font-semibold text-slate-500">
+              <span className="hidden sm:block text-[11px] font-semibold text-slate-500 truncate">
                 Distraction-Free Online Classes
               </span>
             </div>
           </Link>
 
-          {/* Desktop Navigation Tabs (python.org style structured bar) */}
-          <nav className="hidden lg:flex items-center gap-1 bg-[#f4f7fb] border border-slate-200/90 p-1.5 rounded-2xl shadow-inner">
-            {/* Downloads Dropdown */}
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => toggleMenu("downloads")}
-                className={`px-4 py-2 rounded-xl text-sm font-bold inline-flex items-center gap-1.5 transition-all ${
-                  openMenu === "downloads" || isActive("/download")
-                    ? "bg-white text-[#2563eb] shadow-sm"
-                    : "text-slate-700 hover:bg-white/80 hover:text-[#2563eb]"
-                }`}
-              >
-                Downloads
-                <svg
-                  className={`w-4 h-4 transition-transform duration-150 ${
-                    openMenu === "downloads"
-                      ? "rotate-180 text-[#2563eb]"
-                      : "text-slate-400"
+          {/* Desktop Navigation Tabs */}
+          <nav className="hidden lg:flex items-center gap-1 bg-[#f4f7fb] border border-slate-200/90 p-1.5 rounded-2xl shadow-inner shrink-0">
+            {!isInApp && (
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => toggleMenu("downloads")}
+                  className={`px-4 py-2 rounded-xl text-sm font-bold inline-flex items-center gap-1.5 transition-all ${
+                    openMenu === "downloads" || isActive("/download")
+                      ? "bg-white text-[#2563eb] shadow-sm"
+                      : "text-slate-700 hover:bg-white/80 hover:text-[#2563eb]"
                   }`}
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2.2}
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M19 9l-7 7-7-7"
-                  />
-                </svg>
-              </button>
+                  Downloads
+                  <svg
+                    className={`w-4 h-4 transition-transform duration-150 ${
+                      openMenu === "downloads"
+                        ? "rotate-180 text-[#2563eb]"
+                        : "text-slate-400"
+                    }`}
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={2.2}
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M19 9l-7 7-7-7"
+                    />
+                  </svg>
+                </button>
 
-              {openMenu === "downloads" && (
-                <div className="absolute left-0 top-full mt-3 w-[360px] card-3d p-3 z-50">
-                  <div className="bg-gradient-to-br from-[#eff6ff] to-white border border-blue-100 rounded-2xl p-4 mb-2.5">
-                    <div className="flex items-center justify-between mb-1.5">
-                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#2563eb]">
-                        Latest Android Build
-                      </span>
-                      <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 rounded-full">
-                        Under 5 MB
-                      </span>
-                    </div>
-                    <p className="text-sm font-extrabold text-[#0f172a]">
-                      ClassFocus Lock v5.0 Release APK
-                    </p>
-                    <p className="text-xs text-slate-600 mt-1 mb-3">
-                      R8-minified, 100% offline core, zero ads, no sign-up needed.
-                    </p>
-                    <Link
-                      href="/download"
-                      onClick={closeAll}
-                      className="btn-blue-3d w-full py-2.5 px-4 text-xs font-bold inline-flex items-center justify-center gap-2"
-                    >
-                      <svg
-                        className="w-4 h-4"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        strokeWidth={2.3}
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-                        />
-                      </svg>
-                      Open Download Hub
-                    </Link>
-                  </div>
-
-                  <div className="space-y-1">
-                    {downloadLinks.map((item) => (
+                {openMenu === "downloads" && (
+                  <div className="absolute left-0 top-full mt-3 w-[360px] card-3d p-3 z-50">
+                    <div className="bg-gradient-to-br from-[#eff6ff] to-white border border-blue-100 rounded-2xl p-4 mb-2.5">
+                      <div className="flex items-center justify-between mb-1.5">
+                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#2563eb]">
+                          Latest Android Build
+                        </span>
+                        <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 rounded-full">
+                          Stable v5.0
+                        </span>
+                      </div>
+                      <p className="text-sm font-extrabold text-[#0f172a]">
+                        ClassFocus Lock v5.0 Release APK
+                      </p>
+                      <p className="text-xs text-slate-600 mt-1 mb-3">
+                        Offline-first core, zero ads, no sign-up needed.
+                      </p>
                       <Link
-                        key={item.title}
-                        href={item.href}
+                        href="/download"
                         onClick={closeAll}
-                        className="block rounded-xl px-3.5 py-2.5 hover:bg-blue-50/70 transition-colors"
+                        className="btn-blue-3d w-full py-2.5 px-4 text-xs font-bold inline-flex items-center justify-center gap-2"
                       >
-                        <div className="flex items-center justify-between">
-                          <span className="text-sm font-bold text-[#0f172a]">
-                            {item.title}
-                          </span>
-                          {item.tag && (
-                            <span className="text-[10px] font-extrabold text-[#2563eb] bg-blue-100/80 px-2 py-0.5 rounded-full">
-                              {item.tag}
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-xs text-slate-500 mt-0.5">
-                          {item.desc}
-                        </p>
+                        Open Download Hub
                       </Link>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
+                    </div>
 
-            {/* Live Demo Direct Button */}
+                    <div className="space-y-1">
+                      {downloadLinks.map((item) => (
+                        <Link
+                          key={item.title}
+                          href={item.href}
+                          onClick={closeAll}
+                          className="block rounded-xl px-3.5 py-2.5 hover:bg-blue-50/70 transition-colors"
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm font-bold text-[#0f172a]">
+                              {item.title}
+                            </span>
+                            {item.tag && (
+                              <span className="text-[10px] font-extrabold text-[#2563eb] bg-blue-100/80 px-2 py-0.5 rounded-full">
+                                {item.tag}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs text-slate-500 mt-0.5">
+                            {item.desc}
+                          </p>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
             <Link
               href="/#live-demo"
               onClick={closeAll}
-              className={`px-4 py-2 rounded-xl text-sm font-bold inline-flex items-center gap-2 transition-all ${
-                isActive("/")
-                  ? "text-slate-800 hover:bg-white/80 hover:text-[#2563eb]"
-                  : "text-slate-700 hover:bg-white/80 hover:text-[#2563eb]"
-              }`}
+              className="px-4 py-2 rounded-xl text-sm font-bold text-slate-700 hover:bg-white/80 hover:text-[#2563eb] inline-flex items-center gap-2 transition-all"
             >
               <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
               Live Demo
             </Link>
 
-            {/* Features Dropdown */}
             <div className="relative">
               <button
                 type="button"
@@ -366,20 +361,10 @@ export default function Navbar() {
                       </span>
                     </Link>
                   ))}
-                  <div className="pt-1.5 mt-1.5 border-t border-slate-100">
-                    <Link
-                      href="/features"
-                      onClick={closeAll}
-                      className="block text-center text-xs font-extrabold text-[#2563eb] py-2 rounded-xl hover:bg-blue-50 transition-colors"
-                    >
-                      View All Features →
-                    </Link>
-                  </div>
                 </div>
               )}
             </div>
 
-            {/* Guide & Docs Dropdown */}
             <div className="relative">
               <button
                 type="button"
@@ -444,35 +429,37 @@ export default function Navbar() {
             </Link>
           </nav>
 
-          {/* Right CTA + Mobile Menu Button */}
-          <div className="flex items-center gap-2.5 shrink-0">
-            <Link
-              href="/download"
-              onClick={closeAll}
-              className="btn-blue-3d px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-bold inline-flex items-center gap-2"
-            >
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2.4}
+          {/* Right CTA (Hidden in WebView) + Mobile Menu Button */}
+          <div className="flex items-center gap-2 shrink-0">
+            {!isInApp && (
+              <Link
+                href="/download"
+                onClick={closeAll}
+                className="btn-blue-3d px-3 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 whitespace-nowrap"
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
-                />
-              </svg>
-              <span>Download</span>
-            </Link>
+                <svg
+                  className="w-4 h-4 shrink-0"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2.4}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                  />
+                </svg>
+                <span>Download</span>
+              </Link>
+            )}
 
             <button
               type="button"
               aria-label="Toggle Menu"
               aria-expanded={mobileOpen}
               onClick={() => setMobileOpen((prev) => !prev)}
-              className="lg:hidden w-11 h-11 rounded-2xl bg-[#f4f7fb] border border-slate-200 flex items-center justify-center text-[#0f172a] hover:border-blue-300 hover:text-[#2563eb] transition-colors"
+              className="lg:hidden w-10 h-10 rounded-xl bg-[#f4f7fb] border border-slate-200 flex items-center justify-center text-[#0f172a] hover:border-blue-300 hover:text-[#2563eb] transition-colors shrink-0"
             >
               {mobileOpen ? (
                 <svg
@@ -522,44 +509,44 @@ export default function Navbar() {
               <span>→</span>
             </Link>
 
-            {/* Mobile Accordion: Downloads */}
-            <div className="border border-slate-200/80 rounded-2xl overflow-hidden">
-              <button
-                type="button"
-                onClick={() =>
-                  setMobileAccordion((prev) =>
-                    prev === "downloads" ? null : "downloads"
-                  )
-                }
-                className="w-full px-4 py-3 bg-[#f8fafe] flex items-center justify-between text-sm font-extrabold text-[#0f172a]"
-              >
-                <span>Downloads</span>
-                <span className="text-slate-400">
-                  {mobileAccordion === "downloads" ? "−" : "+"}
-                </span>
-              </button>
-              {mobileAccordion === "downloads" && (
-                <div className="p-2 space-y-1 bg-white">
-                  {downloadLinks.map((item) => (
-                    <Link
-                      key={item.title}
-                      href={item.href}
-                      onClick={closeAll}
-                      className="block px-3 py-2 rounded-xl hover:bg-blue-50/60"
-                    >
-                      <span className="block text-sm font-bold text-[#0f172a]">
-                        {item.title}
-                      </span>
-                      <span className="block text-xs text-slate-500">
-                        {item.desc}
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
+            {!isInApp && (
+              <div className="border border-slate-200/80 rounded-2xl overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setMobileAccordion((prev) =>
+                      prev === "downloads" ? null : "downloads"
+                    )
+                  }
+                  className="w-full px-4 py-3 bg-[#f8fafe] flex items-center justify-between text-sm font-extrabold text-[#0f172a]"
+                >
+                  <span>Downloads</span>
+                  <span className="text-slate-400">
+                    {mobileAccordion === "downloads" ? "−" : "+"}
+                  </span>
+                </button>
+                {mobileAccordion === "downloads" && (
+                  <div className="p-2 space-y-1 bg-white">
+                    {downloadLinks.map((item) => (
+                      <Link
+                        key={item.title}
+                        href={item.href}
+                        onClick={closeAll}
+                        className="block px-3 py-2 rounded-xl hover:bg-blue-50/60"
+                      >
+                        <span className="block text-sm font-bold text-[#0f172a]">
+                          {item.title}
+                        </span>
+                        <span className="block text-xs text-slate-500">
+                          {item.desc}
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
 
-            {/* Mobile Accordion: Features */}
             <div className="border border-slate-200/80 rounded-2xl overflow-hidden">
               <button
                 type="button"
@@ -596,7 +583,6 @@ export default function Navbar() {
               )}
             </div>
 
-            {/* Quick Bottom Links */}
             <div className="grid grid-cols-3 gap-2 pt-1">
               <Link
                 href="/features"
