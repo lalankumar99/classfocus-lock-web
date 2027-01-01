@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 type MenuKey = "downloads" | "features" | "guide" | null;
 
@@ -9,69 +10,80 @@ const downloadLinks = [
   {
     title: "ClassFocus Lock v5.0 (APK)",
     desc: "Latest stable release • Under 5 MB • Android 8.0+",
-    href: "#download",
+    href: "/download",
     tag: "Recommended",
   },
   {
-    title: "System Requirements",
-    desc: "Safe standard permissions & offline compatibility",
-    href: "#download",
+    title: "Install & Release Notes",
+    desc: "What's new in v5.0 & 3-step APK installation",
+    href: "/download",
   },
   {
-    title: "What's New in v5.0",
-    desc: "White 3D UI, Smart Study Picker & Social Blacklist",
-    href: "#features",
+    title: "Safe Android Permissions",
+    desc: "Standard permissions & offline compatibility",
+    href: "/guide#permissions",
   },
 ];
 
 const featureLinks = [
   {
-    title: "Smart Study App Lock",
-    desc: "Auto-detects study apps & locks focus until class ends",
-    href: "#features",
+    title: "Smart Study App Picker",
+    desc: "2-section auto-detect & search for coaching apps",
+    href: "/features",
   },
   {
-    title: "Social Media Blacklist",
+    title: "Strict Social Media Blacklist",
     desc: "Instagram, Facebook, Snapchat & X blocked permanently",
-    href: "#features",
+    href: "/features",
   },
   {
     title: "Incoming Calls Allowed",
     desc: "Never miss urgent phone calls during active class lock",
-    href: "#features",
+    href: "/features",
   },
   {
     title: "Persistent Class Reminders",
-    desc: "High-priority alerts until you open your Class App",
-    href: "#features",
+    desc: "High-priority alerts until you open your Study App",
+    href: "/features",
   },
 ];
 
 const guideLinks = [
   {
     title: "3-Step Quick Setup",
-    desc: "Schedule class, tick study app, and start focusing",
-    href: "#how-it-works",
+    desc: "Schedule class, pick study app, and start focusing",
+    href: "/guide",
   },
   {
-    title: "Interactive Phone Demo",
+    title: "Permissions & Battery Tips",
+    desc: "How to enable the 5 standard Android toggles",
+    href: "/guide#permissions",
+  },
+  {
+    title: "Interactive 3D Phone Demo",
     desc: "Watch live simulation of Instagram block & call handling",
-    href: "#live-demo",
+    href: "/#live-demo",
   },
   {
-    title: "Privacy & Permissions",
+    title: "Privacy Policy",
     desc: "100% local storage, zero login, zero tracking",
     href: "/privacy",
-    isRoute: true,
   },
 ];
 
 export default function Navbar() {
+  const pathname = usePathname();
   const [openMenu, setOpenMenu] = useState<MenuKey>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileAccordion, setMobileAccordion] = useState<MenuKey>("downloads");
   const [scrolled, setScrolled] = useState(false);
   const navRef = useRef<HTMLDivElement>(null);
+
+  // Close menus automatically when route changes
+  useEffect(() => {
+    setOpenMenu(null);
+    setMobileOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -102,6 +114,13 @@ export default function Navbar() {
     setOpenMenu((prev) => (prev === key ? null : key));
   };
 
+  const closeAll = () => {
+    setOpenMenu(null);
+    setMobileOpen(false);
+  };
+
+  const isActive = (route: string) => pathname === route;
+
   return (
     <div ref={navRef} className="sticky top-0 z-50 w-full">
       {/* Top Python.org-Style Utility Bar */}
@@ -122,14 +141,16 @@ export default function Navbar() {
           </div>
 
           <div className="flex items-center gap-4 shrink-0">
-            <a
-              href="#live-demo"
+            <Link
+              href="/#live-demo"
+              onClick={closeAll}
               className="text-blue-300 hover:text-white transition-colors font-semibold"
             >
               Watch Live Demo
-            </a>
+            </Link>
             <Link
               href="/privacy"
+              onClick={closeAll}
               className="hidden sm:inline text-slate-300 hover:text-white transition-colors"
             >
               Privacy
@@ -151,10 +172,7 @@ export default function Navbar() {
           <Link
             href="/"
             className="flex items-center gap-3 group shrink-0"
-            onClick={() => {
-              setOpenMenu(null);
-              setMobileOpen(false);
-            }}
+            onClick={closeAll}
           >
             <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#3b82f6] via-[#2563eb] to-[#1d4ed8] flex items-center justify-center shadow-[0_4px_0_0_#1e40af,0_10px_20px_-6px_rgba(37,99,235,0.45)] group-hover:-translate-y-0.5 transition-transform">
               <svg
@@ -194,7 +212,7 @@ export default function Navbar() {
                 type="button"
                 onClick={() => toggleMenu("downloads")}
                 className={`px-4 py-2 rounded-xl text-sm font-bold inline-flex items-center gap-1.5 transition-all ${
-                  openMenu === "downloads"
+                  openMenu === "downloads" || isActive("/download")
                     ? "bg-white text-[#2563eb] shadow-sm"
                     : "text-slate-700 hover:bg-white/80 hover:text-[#2563eb]"
                 }`}
@@ -202,14 +220,20 @@ export default function Navbar() {
                 Downloads
                 <svg
                   className={`w-4 h-4 transition-transform duration-150 ${
-                    openMenu === "downloads" ? "rotate-180 text-[#2563eb]" : "text-slate-400"
+                    openMenu === "downloads"
+                      ? "rotate-180 text-[#2563eb]"
+                      : "text-slate-400"
                   }`}
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
                   strokeWidth={2.2}
                 >
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M19 9l-7 7-7-7"
+                  />
                 </svg>
               </button>
 
@@ -230,24 +254,34 @@ export default function Navbar() {
                     <p className="text-xs text-slate-600 mt-1 mb-3">
                       R8-minified, 100% offline core, zero ads, no sign-up needed.
                     </p>
-                    <a
-                      href="#download"
-                      onClick={() => setOpenMenu(null)}
+                    <Link
+                      href="/download"
+                      onClick={closeAll}
                       className="btn-blue-3d w-full py-2.5 px-4 text-xs font-bold inline-flex items-center justify-center gap-2"
                     >
-                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.3}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                      <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        strokeWidth={2.3}
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                        />
                       </svg>
-                      Go to Download Hub
-                    </a>
+                      Open Download Hub
+                    </Link>
                   </div>
 
                   <div className="space-y-1">
                     {downloadLinks.map((item) => (
-                      <a
+                      <Link
                         key={item.title}
                         href={item.href}
-                        onClick={() => setOpenMenu(null)}
+                        onClick={closeAll}
                         className="block rounded-xl px-3.5 py-2.5 hover:bg-blue-50/70 transition-colors"
                       >
                         <div className="flex items-center justify-between">
@@ -260,8 +294,10 @@ export default function Navbar() {
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-slate-500 mt-0.5">{item.desc}</p>
-                      </a>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          {item.desc}
+                        </p>
+                      </Link>
                     ))}
                   </div>
                 </div>
@@ -269,14 +305,18 @@ export default function Navbar() {
             </div>
 
             {/* Live Demo Direct Button */}
-            <a
-              href="#live-demo"
-              onClick={() => setOpenMenu(null)}
-              className="px-4 py-2 rounded-xl text-sm font-bold text-slate-700 hover:bg-white/80 hover:text-[#2563eb] inline-flex items-center gap-2 transition-all"
+            <Link
+              href="/#live-demo"
+              onClick={closeAll}
+              className={`px-4 py-2 rounded-xl text-sm font-bold inline-flex items-center gap-2 transition-all ${
+                isActive("/")
+                  ? "text-slate-800 hover:bg-white/80 hover:text-[#2563eb]"
+                  : "text-slate-700 hover:bg-white/80 hover:text-[#2563eb]"
+              }`}
             >
               <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
               Live Demo
-            </a>
+            </Link>
 
             {/* Features Dropdown */}
             <div className="relative">
@@ -284,7 +324,7 @@ export default function Navbar() {
                 type="button"
                 onClick={() => toggleMenu("features")}
                 className={`px-4 py-2 rounded-xl text-sm font-bold inline-flex items-center gap-1.5 transition-all ${
-                  openMenu === "features"
+                  openMenu === "features" || isActive("/features")
                     ? "bg-white text-[#2563eb] shadow-sm"
                     : "text-slate-700 hover:bg-white/80 hover:text-[#2563eb]"
                 }`}
@@ -292,24 +332,30 @@ export default function Navbar() {
                 Features
                 <svg
                   className={`w-4 h-4 transition-transform duration-150 ${
-                    openMenu === "features" ? "rotate-180 text-[#2563eb]" : "text-slate-400"
+                    openMenu === "features"
+                      ? "rotate-180 text-[#2563eb]"
+                      : "text-slate-400"
                   }`}
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
                   strokeWidth={2.2}
                 >
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M19 9l-7 7-7-7"
+                  />
                 </svg>
               </button>
 
               {openMenu === "features" && (
                 <div className="absolute left-0 top-full mt-3 w-[340px] card-3d p-2.5 z-50 space-y-1">
                   {featureLinks.map((item) => (
-                    <a
+                    <Link
                       key={item.title}
                       href={item.href}
-                      onClick={() => setOpenMenu(null)}
+                      onClick={closeAll}
                       className="block rounded-xl px-3.5 py-2.5 hover:bg-blue-50/70 transition-colors"
                     >
                       <span className="block text-sm font-bold text-[#0f172a]">
@@ -318,8 +364,17 @@ export default function Navbar() {
                       <span className="block text-xs text-slate-500 mt-0.5">
                         {item.desc}
                       </span>
-                    </a>
+                    </Link>
                   ))}
+                  <div className="pt-1.5 mt-1.5 border-t border-slate-100">
+                    <Link
+                      href="/features"
+                      onClick={closeAll}
+                      className="block text-center text-xs font-extrabold text-[#2563eb] py-2 rounded-xl hover:bg-blue-50 transition-colors"
+                    >
+                      View All Features →
+                    </Link>
+                  </div>
                 </div>
               )}
             </div>
@@ -330,7 +385,7 @@ export default function Navbar() {
                 type="button"
                 onClick={() => toggleMenu("guide")}
                 className={`px-4 py-2 rounded-xl text-sm font-bold inline-flex items-center gap-1.5 transition-all ${
-                  openMenu === "guide"
+                  openMenu === "guide" || isActive("/guide")
                     ? "bg-white text-[#2563eb] shadow-sm"
                     : "text-slate-700 hover:bg-white/80 hover:text-[#2563eb]"
                 }`}
@@ -338,58 +393,52 @@ export default function Navbar() {
                 Guide
                 <svg
                   className={`w-4 h-4 transition-transform duration-150 ${
-                    openMenu === "guide" ? "rotate-180 text-[#2563eb]" : "text-slate-400"
+                    openMenu === "guide"
+                      ? "rotate-180 text-[#2563eb]"
+                      : "text-slate-400"
                   }`}
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
                   strokeWidth={2.2}
                 >
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M19 9l-7 7-7-7"
+                  />
                 </svg>
               </button>
 
               {openMenu === "guide" && (
-                <div className="absolute right-0 top-full mt-3 w-[310px] card-3d p-2.5 z-50 space-y-1">
-                  {guideLinks.map((item) =>
-                    item.isRoute ? (
-                      <Link
-                        key={item.title}
-                        href={item.href}
-                        onClick={() => setOpenMenu(null)}
-                        className="block rounded-xl px-3.5 py-2.5 hover:bg-blue-50/70 transition-colors"
-                      >
-                        <span className="block text-sm font-bold text-[#0f172a]">
-                          {item.title}
-                        </span>
-                        <span className="block text-xs text-slate-500 mt-0.5">
-                          {item.desc}
-                        </span>
-                      </Link>
-                    ) : (
-                      <a
-                        key={item.title}
-                        href={item.href}
-                        onClick={() => setOpenMenu(null)}
-                        className="block rounded-xl px-3.5 py-2.5 hover:bg-blue-50/70 transition-colors"
-                      >
-                        <span className="block text-sm font-bold text-[#0f172a]">
-                          {item.title}
-                        </span>
-                        <span className="block text-xs text-slate-500 mt-0.5">
-                          {item.desc}
-                        </span>
-                      </a>
-                    )
-                  )}
+                <div className="absolute right-0 top-full mt-3 w-[320px] card-3d p-2.5 z-50 space-y-1">
+                  {guideLinks.map((item) => (
+                    <Link
+                      key={item.title}
+                      href={item.href}
+                      onClick={closeAll}
+                      className="block rounded-xl px-3.5 py-2.5 hover:bg-blue-50/70 transition-colors"
+                    >
+                      <span className="block text-sm font-bold text-[#0f172a]">
+                        {item.title}
+                      </span>
+                      <span className="block text-xs text-slate-500 mt-0.5">
+                        {item.desc}
+                      </span>
+                    </Link>
+                  ))}
                 </div>
               )}
             </div>
 
             <Link
               href="/privacy"
-              onClick={() => setOpenMenu(null)}
-              className="px-4 py-2 rounded-xl text-sm font-bold text-slate-700 hover:bg-white/80 hover:text-[#2563eb] transition-all"
+              onClick={closeAll}
+              className={`px-4 py-2 rounded-xl text-sm font-bold transition-all ${
+                isActive("/privacy")
+                  ? "bg-white text-[#2563eb] shadow-sm"
+                  : "text-slate-700 hover:bg-white/80 hover:text-[#2563eb]"
+              }`}
             >
               Privacy
             </Link>
@@ -397,10 +446,9 @@ export default function Navbar() {
 
           {/* Right CTA + Mobile Menu Button */}
           <div className="flex items-center gap-2.5 shrink-0">
-            {/* TODO: You can unlock/add direct APK link here if you want instant download from navbar */}
-            <a
-              href="#download"
-              onClick={() => setOpenMenu(null)}
+            <Link
+              href="/download"
+              onClick={closeAll}
               className="btn-blue-3d px-4 sm:px-5 py-2.5 text-xs sm:text-sm font-bold inline-flex items-center gap-2"
             >
               <svg
@@ -416,8 +464,8 @@ export default function Navbar() {
                   d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
                 />
               </svg>
-              <span>Download APK</span>
-            </a>
+              <span>Download</span>
+            </Link>
 
             <button
               type="button"
@@ -427,12 +475,32 @@ export default function Navbar() {
               className="lg:hidden w-11 h-11 rounded-2xl bg-[#f4f7fb] border border-slate-200 flex items-center justify-center text-[#0f172a] hover:border-blue-300 hover:text-[#2563eb] transition-colors"
             >
               {mobileOpen ? (
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.4}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2.4}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M6 18L18 6M6 6l12 12"
+                  />
                 </svg>
               ) : (
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.4}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2.4}
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M4 7h16M4 12h16M4 17h16"
+                  />
                 </svg>
               )}
             </button>
@@ -442,9 +510,9 @@ export default function Navbar() {
         {/* Mobile & WebView Drawer Menu */}
         {mobileOpen && (
           <div className="lg:hidden border-t border-slate-200/80 bg-white/95 backdrop-blur-xl px-4 py-4 space-y-3 shadow-xl">
-            <a
-              href="#live-demo"
-              onClick={() => setMobileOpen(false)}
+            <Link
+              href="/#live-demo"
+              onClick={closeAll}
               className="flex items-center justify-between w-full px-4 py-3 rounded-2xl bg-blue-50/70 border border-blue-100 text-sm font-extrabold text-[#2563eb]"
             >
               <span className="inline-flex items-center gap-2">
@@ -452,7 +520,7 @@ export default function Navbar() {
                 Interactive 3D Phone Demo
               </span>
               <span>→</span>
-            </a>
+            </Link>
 
             {/* Mobile Accordion: Downloads */}
             <div className="border border-slate-200/80 rounded-2xl overflow-hidden">
@@ -473,10 +541,10 @@ export default function Navbar() {
               {mobileAccordion === "downloads" && (
                 <div className="p-2 space-y-1 bg-white">
                   {downloadLinks.map((item) => (
-                    <a
+                    <Link
                       key={item.title}
                       href={item.href}
-                      onClick={() => setMobileOpen(false)}
+                      onClick={closeAll}
                       className="block px-3 py-2 rounded-xl hover:bg-blue-50/60"
                     >
                       <span className="block text-sm font-bold text-[#0f172a]">
@@ -485,7 +553,7 @@ export default function Navbar() {
                       <span className="block text-xs text-slate-500">
                         {item.desc}
                       </span>
-                    </a>
+                    </Link>
                   ))}
                 </div>
               )}
@@ -510,10 +578,10 @@ export default function Navbar() {
               {mobileAccordion === "features" && (
                 <div className="p-2 space-y-1 bg-white">
                   {featureLinks.map((item) => (
-                    <a
+                    <Link
                       key={item.title}
                       href={item.href}
-                      onClick={() => setMobileOpen(false)}
+                      onClick={closeAll}
                       className="block px-3 py-2 rounded-xl hover:bg-blue-50/60"
                     >
                       <span className="block text-sm font-bold text-[#0f172a]">
@@ -522,27 +590,46 @@ export default function Navbar() {
                       <span className="block text-xs text-slate-500">
                         {item.desc}
                       </span>
-                    </a>
+                    </Link>
                   ))}
                 </div>
               )}
             </div>
 
             {/* Quick Bottom Links */}
-            <div className="grid grid-cols-2 gap-2.5 pt-1">
-              <a
-                href="#how-it-works"
-                onClick={() => setMobileOpen(false)}
-                className="px-4 py-2.5 rounded-xl bg-[#f4f7fb] border border-slate-200 text-center text-xs font-bold text-slate-700"
+            <div className="grid grid-cols-3 gap-2 pt-1">
+              <Link
+                href="/features"
+                onClick={closeAll}
+                className={`px-3 py-2.5 rounded-xl border text-center text-xs font-bold ${
+                  isActive("/features")
+                    ? "bg-blue-50 border-blue-200 text-[#2563eb]"
+                    : "bg-[#f4f7fb] border-slate-200 text-slate-700"
+                }`}
               >
-                3-Step Guide
-              </a>
+                Features
+              </Link>
+              <Link
+                href="/guide"
+                onClick={closeAll}
+                className={`px-3 py-2.5 rounded-xl border text-center text-xs font-bold ${
+                  isActive("/guide")
+                    ? "bg-blue-50 border-blue-200 text-[#2563eb]"
+                    : "bg-[#f4f7fb] border-slate-200 text-slate-700"
+                }`}
+              >
+                Setup Guide
+              </Link>
               <Link
                 href="/privacy"
-                onClick={() => setMobileOpen(false)}
-                className="px-4 py-2.5 rounded-xl bg-[#f4f7fb] border border-slate-200 text-center text-xs font-bold text-slate-700"
+                onClick={closeAll}
+                className={`px-3 py-2.5 rounded-xl border text-center text-xs font-bold ${
+                  isActive("/privacy")
+                    ? "bg-blue-50 border-blue-200 text-[#2563eb]"
+                    : "bg-[#f4f7fb] border-slate-200 text-slate-700"
+                }`}
               >
-                Privacy Policy
+                Privacy
               </Link>
             </div>
           </div>
