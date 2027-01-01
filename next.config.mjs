@@ -1,7 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Static-first Vercel-ready config (zero database or server API keys needed)
-  output: "export",
+  reactStrictMode: true,
   images: {
     unoptimized: true,
   },
